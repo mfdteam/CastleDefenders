@@ -1400,10 +1400,14 @@ end;
 procedure OnGroupBeforeOrderSplit(G: Integer; var aNewType: TKMUnitType; var aNewCnt: Integer; var aMixed: Boolean);
 begin
   if (not ENABLE_SPLITTING)
-  and (States.GroupMemberCount(G) < Round(MIN_UNITS_COUNT * DifficultyFactor) * 2) then
+  and ((States.GroupMemberCount(G) < Round(MIN_UNITS_COUNT * DifficultyFactor) * 2)
+  or (aNewCnt = 1)) then
   begin
+    if aNewCnt = 1 then
+      Actions.ShowMsgFormatted(States.GroupOwner(G), '<$106>', [aNewCnt, States.GroupMemberCount(G) - aNewCnt, Round(MIN_UNITS_COUNT * DifficultyFactor)])
+    else
+      Actions.ShowMsgFormatted(States.GroupOwner(G), '<$107>', [States.GroupMemberCount(G), Round(MIN_UNITS_COUNT * DifficultyFactor)]);
     aNewCnt := 0;
-    Actions.ShowMsgFormatted(States.GroupOwner(G), '<$107>', [States.GroupMemberCount(G), Round(MIN_UNITS_COUNT * DifficultyFactor)]);
   end;
 end;
 
