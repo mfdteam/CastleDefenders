@@ -69,7 +69,7 @@ type
 
 var
   Scores, Barracks, SpawnX, SpawnY, RescueTileX, RescueTileY, RescuesCount, RescuesDelay, RescueArmy,
-  RescueRecruits, Direction, ExtraTowers, Storehouse: array[0..3] of Integer;
+  RescueRecruits, Direction, ExtraTowers, Storehouse, SerfsPointX, SerfsPointY: array[0..3] of Integer;
   RescueColor: array[0..3] of ANSIString;
   LateBonusHeaderName: array[0..2] of ANSIString;
   RescueSquadPositionX, RescueSquadPositionY, RescueSquadFormation: array[0..3] of array[0..4] of Integer;
@@ -649,8 +649,12 @@ begin
 
   for I := 0 to 3 do
     if States.PlayerEnabled(I) then
+    begin
+      SerfsPointX[I] := States.HousePositionX(Storehouse[I]);
+      SerfsPointY[I] := States.HousePositionY(Storehouse[I]) + 1;
       while States.StatUnitTypeCount(I, 0) < START_SERFS do
-        Actions.GiveUnit(I, 0, States.HousePositionX(Storehouse[I]), States.HousePositionY(Storehouse[I]) + 1, 4);
+        Actions.GiveUnit(I, 0, SerfsPointX[I], SerfsPointY[I], 4);
+    end;
 
   SpawnX[0] := 46;
   SpawnX[1] := 46;
@@ -4211,7 +4215,7 @@ begin
     Exit;
   while States.StatUnitTypeCount(P, 0) < START_SERFS do
   begin
-    Serf := Actions.GiveUnit(P, 0, States.HousePositionX(Storehouse[P]), States.HousePositionY(Storehouse[P]) + 1, 4);
+    Serf := Actions.GiveUnit(P, 0, SerfsPointX[P], SerfsPointY[P], 4);
     Actions.UnitHungerSet(Serf, States.UnitMaxHunger);
   end;
 end;
