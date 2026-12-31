@@ -37,6 +37,7 @@ const
   MAX_TOWERS = 4;                      //4 towers per player
   START_TOWERS = 2;                    //2 towers per player
   TOWER_COST = 50;                     //50 gold
+  TOWER_CASHBACK = 0.7;                //70% of gold will return after destroying tower
   TOWER_COMMAND = '/tower';            //Enter /tower into chat to buy a tower
   SERFS_COMMAND = '/serfs';            //Enter /serfs into chat to respawn died serfs
   RESCUE_COMMAND = '/rescue';          //Enter /rescue into chat to get rescue squad
@@ -1752,7 +1753,8 @@ begin
     begin
       Actions.HouseUnlock(I, 17);
       Actions.ShowMsgFormatted(I, '<$91>', [START_TOWERS + Byte(States.MissionDifficulty = mdEasy1), Utils.CeilTo(TOWER_COST * DifficultyFactor, 5), TOWER_COMMAND, MAX_TOWERS]);
-  end;
+      Actions.ShowMsg(I, '<$113>');
+    end;
 end;
 
 
@@ -4500,6 +4502,20 @@ begin
       IntToStr(X - 1) + ', ' + IntToStr(Y) + ', ' + '-1, -1, -1, ' + IntToStr(Obj[2]), IntToStr(X - 1) + ', ' + IntToStr(Y - 1) + ', ' + '-1, -1, -1, ' + IntToStr(Obj[3])], False, False);
       Actions.ShowMsg(P, '<$102>: <$105> (' + IntToStr(X) + ', ' + IntToStr(Y + 1) + ')');
     end;
+  end;
+end;
+
+
+procedure OnHouseDestroyed(H, D: Integer);
+begin
+  if H <= 0 then
+    Exit;
+  if (States.HouseType(H) = 17)
+  and (States.HouseRepair(H))
+  and (Utils.InRangeI(States.StatHouseTypeCount(States.HouseOwner(H), 17), START_TOWERS + Byte(States.MissionDifficulty = mdEasy1), MAX_TOWERS)) then
+  begin
+    ExtraTowers[States.HouseOwner(H)] := ExtraTowers[States.HouseOwner(H)] - 1;
+    Actions.GiveWares(States.HouseOwner(H), 7, Utils.CeilTo(TOWER_COST * DifficultyFactor * TOWER_CASHBACK, 5));
   end;
 end;
 
